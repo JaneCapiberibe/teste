@@ -454,8 +454,13 @@ def puxar_projeto(jql, obrigatorio, label):
                f'JIRA_BASE_URL/JIRA_EMAIL/JIRA_API_TOKEN inválidos, ou perda de permissão de acesso.')
         if obrigatorio:
             raise RuntimeError(msg + ' Abortando SEM sobrescrever sweep.json/jira_backlog.json/etc.')
-        print(f'aviso: {msg} sweep_backoffice.json NÃO será atualizado nesta rodada '
-              f'(módulo Desenvolvedores segue com o último dado válido do BACKOFFICE).')
+        # CORRIGIDO EM 30/11/2026: essa mensagem citava "sweep_backoffice.json"/"BACKOFFICE" fixo,
+        # sobrando de quando só existia essa chamada aqui — ao virar genérica pra SUS/PEM/14
+        # projetos extras (OUTROS_PROJETOS), passou a citar o projeto errado sempre que QUALQUER
+        # um deles voltasse vazio (ex.: os 3 já confirmados vazios no Jira — INFRA/PBIM/PLG,
+        # ver nota acima — acusavam falsamente o BACKOFFICE, que na verdade puxou normal).
+        print(f'aviso: {msg} sweep_{label.lower()}.json NÃO será atualizado nesta rodada '
+              f'(módulo Desenvolvedores segue com o último dado válido de {label}).')
         return [], {}
     print(f'Puxando changelog (histórico de status) em lote — {label}...')
     changelogs, iniciais, assignee_changelogs = fetch_changelogs([i.get('id') for i in issues])
